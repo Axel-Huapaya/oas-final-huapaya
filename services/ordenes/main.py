@@ -89,7 +89,7 @@ def listar():
 # Cambia este texto en el video para demostrar el pipeline.
 @app.get("/api/ordenes/version")
 def version():
-    return {"mensaje": "Version inicial", "version": os.getenv("APP_VERSION", "local")}
+    return {"mensaje": "Version 2 - pipeline", "version": os.getenv("APP_VERSION", "local")}
 
 
 @app.get("/api/ordenes/{oid}")

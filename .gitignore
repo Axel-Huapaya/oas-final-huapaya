@@ -7,3 +7,5 @@ backend.hcl
 .env
 __pycache__/
 GUIA.md
+.helm-cache/
+.helm-repos.yaml

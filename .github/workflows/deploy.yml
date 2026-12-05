@@ -22,7 +22,7 @@ jobs:
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          aws-region: us-east-1
+          aws-region: us-east-2
       - id: ecr
         uses: aws-actions/amazon-ecr-login@v2
       - name: Construir, subir y desplegar
@@ -34,6 +34,6 @@ jobs:
           IMAGEN="$REGISTRO/fixcel-$SERVICIO:$TAG"
           docker build --provenance=false --build-arg APP_VERSION="$TAG" -t "$IMAGEN" "services/$SERVICIO"
           docker push "$IMAGEN"
-          aws eks update-kubeconfig --name fixcel --region us-east-1
+          aws eks update-kubeconfig --name fixcel --region us-east-2
           kubectl -n fixcel set image "deploy/$SERVICIO" "$SERVICIO=$IMAGEN"
           kubectl -n fixcel rollout status "deploy/$SERVICIO" --timeout=300s

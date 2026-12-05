@@ -18,6 +18,8 @@ provider "aws" {
 }
 
 provider "helm" {
+  repository_config_path = "${path.module}/.helm-repos.yaml"
+  repository_cache       = "${path.module}/.helm-cache"
   kubernetes = {
     host                   = module.eks.cluster_endpoint
     cluster_ca_certificate = base64decode(module.eks.cluster_certificate_authority_data)

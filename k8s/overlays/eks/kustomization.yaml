@@ -7,5 +7,5 @@ images:
   - { name: fixcel-notificaciones, newName: __REGISTRO__/fixcel-notificaciones, newTag: __TAG__ }
 configMapGenerator:
   - { name: db-config, literals: [PGHOST=__DB_HOST__, PGSSLMODE=require] }
-  - { name: ordenes-config, literals: ["REPUESTOS_URL=http://repuestos:8000", "QUEUE_URL=__QUEUE_URL__", AWS_DEFAULT_REGION=us-east-1] }
-  - { name: notificaciones-config, literals: ["QUEUE_URL=__QUEUE_URL__", AWS_DEFAULT_REGION=us-east-1] }
+  - { name: ordenes-config, literals: ["REPUESTOS_URL=http://repuestos:8000", "QUEUE_URL=__QUEUE_URL__", AWS_DEFAULT_REGION=us-east-2] }
+  - { name: notificaciones-config, literals: ["QUEUE_URL=__QUEUE_URL__", AWS_DEFAULT_REGION=us-east-2] }

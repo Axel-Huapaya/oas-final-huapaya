@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Crea todo en AWS (us-east-1). Requiere aws, terraform, kubectl, docker.
+# Crea todo en AWS (us-east-2). Requiere aws, terraform, kubectl, docker.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export AWS_REGION=us-east-1
+export AWS_REGION=us-east-2
 [ -f infra/main/terraform.tfvars ] || { echo "Falta infra/main/terraform.tfvars"; exit 1; }
 inicio=$(date +%s)
 

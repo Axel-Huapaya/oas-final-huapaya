@@ -2,7 +2,7 @@
 # Borra todo. El orden importa: CloudFront, Ingress (ALB), cluster y por ultimo el bucket de estado.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export AWS_REGION=us-east-1
+export AWS_REGION=us-east-2
 BUCKET=$(terraform -chdir=infra/bootstrap output -raw bucket)
 init() { terraform -chdir="$1" init -input=false -reconfigure -backend-config="bucket=$BUCKET" -backend-config="region=$AWS_REGION"; }
 init infra/main; init infra/edge

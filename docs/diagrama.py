@@ -47,7 +47,7 @@ E = [
 ]
 # grupos: x, y, ancho, alto, etiqueta, color
 G = [
- (20,262,970,650,"VPC 10.20.0.0/16 · us-east-1 · 2 zonas (a y b)","#8C4FFF"),
+ (20,262,970,650,"VPC 10.20.0.0/16 · us-east-2 · 2 zonas (a y b)","#8C4FFF"),
  (40,290,930,140,"Subredes públicas (AZ a y b)","#7AA116"),
  (40,450,930,440,"Subredes privadas (AZ a y b)","#00A4A6"),
  (60,478,900,180,"Clúster Amazon EKS fixcel · 3 nodos t3.small","#ED7100"),
