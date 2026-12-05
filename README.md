@@ -1,10 +1,12 @@
 # FixCel — S13 · AP10 (OAS)
 
-**Autor:** Axel Victor Huapaya Huari · **Video:** PENDIENTE (pegar enlace)
+**Autor:** Axel Victor Huapaya Huari · **Video:** [Ver en YouTube](https://youtu.be/Ib3fjTQe-6Y)
 
 Taller de reparación de celulares con 3 microservicios (FastAPI), RDS PostgreSQL, EKS, SQS, S3 + CloudFront y Terraform.
 
 [Caso](docs/caso.md) · [Diagrama](docs/arquitectura.png) ([draw.io](docs/arquitectura.drawio)) · [ADR](docs/adr) · [Costos](docs/costos.md) · [Informe](docs/informe.pdf)
+
+> Región `us-east-2`: una política de la organización (SCP) bloquea `us-east-1` en esta cuenta.
 
 ## Probar en local
 ```bash

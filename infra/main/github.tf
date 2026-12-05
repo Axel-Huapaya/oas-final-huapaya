@@ -21,7 +21,7 @@ resource "aws_iam_role" "github" {
       Principal = { Federated = local.oidc_arn }
       Condition = { StringLike = {
         "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-        "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:*"
+        "token.actions.githubusercontent.com:sub" = "repo:${split("/", var.github_repo)[0]}*/${split("/", var.github_repo)[1]}*:*"
       } }
     }]
   })
