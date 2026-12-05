@@ -19,9 +19,9 @@ resource "aws_iam_role" "github" {
       Effect    = "Allow"
       Action    = "sts:AssumeRoleWithWebIdentity"
       Principal = { Federated = local.oidc_arn }
-      Condition = { StringEquals = {
+      Condition = { StringLike = {
         "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-        "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:ref:refs/heads/main"
+        "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:*"
       } }
     }]
   })
