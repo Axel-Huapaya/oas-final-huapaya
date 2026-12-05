@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: Job
+metadata: { name: db-init }
+spec:
+  backoffLimit: 6
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: psql
+          image: public.ecr.aws/docker/library/postgres:16-alpine
+          command: [sh, -c]
+          args:
+            - psql -v pw_repuestos="$P1" -v pw_ordenes="$P2" -v pw_notificaciones="$P3" -f /sql/init.sql
+          env:
+            - { name: PGHOST, valueFrom: { configMapKeyRef: { name: db-config, key: PGHOST } } }
+            - { name: PGSSLMODE, value: require }
+            - { name: PGDATABASE, value: fixcel }
+            - { name: PGUSER, value: fixceladmin }
+            - { name: PGPASSWORD, valueFrom: { secretKeyRef: { name: db-secret, key: admin } } }
+            - { name: P1, valueFrom: { secretKeyRef: { name: db-secret, key: repuestos } } }
+            - { name: P2, valueFrom: { secretKeyRef: { name: db-secret, key: ordenes } } }
+            - { name: P3, valueFrom: { secretKeyRef: { name: db-secret, key: notificaciones } } }
+          volumeMounts: [{ name: sql, mountPath: /sql }]
+      volumes: [{ name: sql, configMap: { name: db-init } }]

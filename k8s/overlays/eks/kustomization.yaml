@@ -1,0 +1,11 @@
+# scripts/up.sh sustituye los valores __X__ con las salidas de Terraform
+namespace: fixcel
+resources: [../../base, secrets.yaml, db-init.yaml, ingress.yaml]
+images:
+  - { name: fixcel-repuestos, newName: __REGISTRO__/fixcel-repuestos, newTag: __TAG__ }
+  - { name: fixcel-ordenes, newName: __REGISTRO__/fixcel-ordenes, newTag: __TAG__ }
+  - { name: fixcel-notificaciones, newName: __REGISTRO__/fixcel-notificaciones, newTag: __TAG__ }
+configMapGenerator:
+  - { name: db-config, literals: [PGHOST=__DB_HOST__, PGSSLMODE=require] }
+  - { name: ordenes-config, literals: ["REPUESTOS_URL=http://repuestos:8000", "QUEUE_URL=__QUEUE_URL__", AWS_DEFAULT_REGION=us-east-1] }
+  - { name: notificaciones-config, literals: ["QUEUE_URL=__QUEUE_URL__", AWS_DEFAULT_REGION=us-east-1] }

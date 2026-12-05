@@ -1,0 +1,2 @@
+resources: [namespace.yaml, repuestos.yaml, ordenes.yaml, notificaciones.yaml, hpa.yaml]
+namespace: fixcel

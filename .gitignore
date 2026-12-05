@@ -1,0 +1,9 @@
+.terraform/
+*.tfstate*
+*.tfvars
+!*.tfvars.example
+*.tfplan
+backend.hcl
+.env
+__pycache__/
+GUIA.md

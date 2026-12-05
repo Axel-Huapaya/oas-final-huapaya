@@ -1,0 +1,39 @@
+name: deploy
+on:
+  push:
+    branches: [main]
+    paths: ["services/**", ".github/workflows/deploy.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    if: vars.AWS_ROLE_ARN != ''
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        servicio: [repuestos, ordenes, notificaciones]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+      - name: Construir, subir y desplegar
+        env:
+          SERVICIO: ${{ matrix.servicio }}
+          REGISTRO: ${{ steps.ecr.outputs.registry }}
+        run: |
+          TAG="${GITHUB_SHA::7}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          IMAGEN="$REGISTRO/fixcel-$SERVICIO:$TAG"
+          docker build --provenance=false --build-arg APP_VERSION="$TAG" -t "$IMAGEN" "services/$SERVICIO"
+          docker push "$IMAGEN"
+          aws eks update-kubeconfig --name fixcel --region us-east-1
+          kubectl -n fixcel set image "deploy/$SERVICIO" "$SERVICIO=$IMAGEN"
+          kubectl -n fixcel rollout status "deploy/$SERVICIO" --timeout=300s

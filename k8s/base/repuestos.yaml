@@ -1,0 +1,48 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: repuestos }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: repuestos }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: repuestos } }
+  strategy: { rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  template:
+    metadata: { labels: { app: repuestos } }
+    spec:
+      serviceAccountName: repuestos
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      topologySpreadConstraints:
+        - { maxSkew: 1, topologyKey: topology.kubernetes.io/zone, whenUnsatisfiable: ScheduleAnyway, labelSelector: { matchLabels: { app: repuestos } } }
+      containers:
+        - name: repuestos
+          image: fixcel-repuestos
+          ports: [{ containerPort: 8000 }]
+          env:
+            - { name: PGDATABASE, value: fixcel }
+            - { name: PGUSER, value: repuestos }
+            - { name: PGHOST, valueFrom: { configMapKeyRef: { name: db-config, key: PGHOST } } }
+            - { name: PGSSLMODE, valueFrom: { configMapKeyRef: { name: db-config, key: PGSSLMODE } } }
+            - { name: PGPASSWORD, valueFrom: { secretKeyRef: { name: db-secret, key: repuestos } } }
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { cpu: 300m, memory: 192Mi }
+          startupProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 3, failureThreshold: 30 }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 10, timeoutSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 15 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: repuestos }
+spec:
+  selector: { app: repuestos }
+  ports: [{ port: 8000, targetPort: 8000 }]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: repuestos }
+spec:
+  minAvailable: 1
+  selector: { matchLabels: { app: repuestos } }

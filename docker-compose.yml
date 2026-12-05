@@ -1,0 +1,28 @@
+# Entorno local. La clave de prueba se lee de .env (no se sube a Git).
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: admin, POSTGRES_PASSWORD: "${DB_PASSWORD:?copia .env.example a .env}", POSTGRES_DB: fixcel }
+    volumes:
+      - ./db/init.sql:/sql/init.sql:ro
+      - ./db/init-local.sh:/docker-entrypoint-initdb.d/init.sh:ro
+    healthcheck: { test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "admin", "-d", "fixcel"], interval: 3s, retries: 20 }
+  repuestos:
+    build: ./services/repuestos
+    environment: { PGHOST: db, PGDATABASE: fixcel, PGUSER: repuestos, PGPASSWORD: "${DB_PASSWORD}" }
+    depends_on: { db: { condition: service_healthy } }
+  ordenes:
+    build: ./services/ordenes
+    environment: { PGHOST: db, PGDATABASE: fixcel, PGUSER: ordenes, PGPASSWORD: "${DB_PASSWORD}", REPUESTOS_URL: "http://repuestos:8000", NOTIFICACIONES_URL: "http://notificaciones:8000" }
+    depends_on: { db: { condition: service_healthy } }
+  notificaciones:
+    build: ./services/notificaciones
+    environment: { PGHOST: db, PGDATABASE: fixcel, PGUSER: notificaciones, PGPASSWORD: "${DB_PASSWORD}" }
+    depends_on: { db: { condition: service_healthy } }
+  web:
+    image: nginx:1.27-alpine
+    ports: ["8080:80"]
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+      - ./db/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [repuestos, ordenes, notificaciones]

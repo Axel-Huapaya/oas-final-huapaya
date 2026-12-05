@@ -1,0 +1,29 @@
+# PostgreSQL de prueba para kind. El Secret db-secret lo crea scripts/kind.sh.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: db }
+spec:
+  selector: { matchLabels: { app: db } }
+  template:
+    metadata: { labels: { app: db } }
+    spec:
+      containers:
+        - name: db
+          image: postgres:16-alpine
+          env:
+            - { name: POSTGRES_USER, value: admin }
+            - { name: POSTGRES_PASSWORD, valueFrom: { secretKeyRef: { name: db-secret, key: repuestos } } }
+            - { name: POSTGRES_DB, value: fixcel }
+          volumeMounts:
+            - { name: init, mountPath: /sql }
+            - { name: init, mountPath: /docker-entrypoint-initdb.d/init.sh, subPath: init-local.sh }
+          readinessProbe: { exec: { command: [pg_isready, -h, 127.0.0.1, -U, admin] } }
+      volumes:
+        - { name: init, configMap: { name: db-init } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: db }
+spec:
+  selector: { app: db }
+  ports: [{ port: 5432 }]

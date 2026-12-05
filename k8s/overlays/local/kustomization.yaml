@@ -1,0 +1,10 @@
+namespace: fixcel
+resources: [../../base, db.yaml]
+images:
+  - { name: fixcel-repuestos, newTag: local }
+  - { name: fixcel-ordenes, newTag: local }
+  - { name: fixcel-notificaciones, newTag: local }
+configMapGenerator:
+  - { name: db-config, literals: [PGHOST=db, PGSSLMODE=disable] }
+  - { name: ordenes-config, literals: ["REPUESTOS_URL=http://repuestos:8000", "NOTIFICACIONES_URL=http://notificaciones:8000"] }
+  - { name: notificaciones-config, literals: [QUEUE_URL=] }

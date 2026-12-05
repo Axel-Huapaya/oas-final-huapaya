@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: ordenes }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: ordenes }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: ordenes } }
+  strategy: { rollingUpdate: { maxUnavailable: 0, maxSurge: 1 } }
+  template:
+    metadata: { labels: { app: ordenes } }
+    spec:
+      serviceAccountName: ordenes
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      topologySpreadConstraints:
+        - { maxSkew: 1, topologyKey: topology.kubernetes.io/zone, whenUnsatisfiable: ScheduleAnyway, labelSelector: { matchLabels: { app: ordenes } } }
+      containers:
+        - name: ordenes
+          image: fixcel-ordenes
+          ports: [{ containerPort: 8000 }]
+          env:
+            - { name: PGDATABASE, value: fixcel }
+            - { name: PGUSER, value: ordenes }
+            - { name: PGHOST, valueFrom: { configMapKeyRef: { name: db-config, key: PGHOST } } }
+            - { name: PGSSLMODE, valueFrom: { configMapKeyRef: { name: db-config, key: PGSSLMODE } } }
+            - { name: PGPASSWORD, valueFrom: { secretKeyRef: { name: db-secret, key: ordenes } } }
+          envFrom: [{ configMapRef: { name: ordenes-config } }]
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { cpu: 300m, memory: 192Mi }
+          startupProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 3, failureThreshold: 30 }
+          readinessProbe: { httpGet: { path: /ready, port: 8000 }, periodSeconds: 10, timeoutSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 15 }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: ordenes }
+spec:
+  selector: { app: ordenes }
+  ports: [{ port: 8000, targetPort: 8000 }]
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: { name: ordenes }
+spec:
+  minAvailable: 1
+  selector: { matchLabels: { app: ordenes } }
